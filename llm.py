@@ -16,7 +16,9 @@ def call_llm(prompt: str) -> str:
     payload = {
         "model": "mistralai/mistral-7b-instruct",
         "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.3
+        "temperature": 0.3,
+        "max_tokens": 200,
+        "stop": ["[/s]", "[s]", "###"]
     }
 
     r = requests.post(url, headers=headers, json=payload, timeout=30)
@@ -24,4 +26,9 @@ def call_llm(prompt: str) -> str:
     if r.status_code != 200:
         return "LLM_ERROR"
 
-    return r.json()["choices"][0]["message"]["content"]
+    content = r.json()["choices"][0]["message"]["content"]
+    
+    # Clean up any remaining special tokens
+    content = content.replace("[/s]", "").replace("[s]", "").strip()
+    
+    return content
